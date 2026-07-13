@@ -1,0 +1,5 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Library ona dva kristal oscilatora")(type "KiCad")(uri "${KIPRJMOD}/Library ona dva kristal oscilatora.pretty")(options "")(descr ""))
+  (lib (name "heatsink biblioteka")(type "KiCad")(uri "${KIPRJMOD}/heatsink biblioteka.pretty")(options "")(descr ""))
+)

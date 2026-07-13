@@ -1,0 +1,287 @@
+KiCad napajanje
+
+schematic: 
+
+za lm317 https://www.st.com/resource/en/datasheet/lm217.pdf, iz datasheeta:  An input bypass capacitor of 0.1 µF
+• An adjustment terminal to ground 10 µF capacitor to improve the ripple rejection of about 15 dB (CADJ).
+• An 1 µF tantalum, on je polarizovan, (or 25 µF Aluminium electrolytic) capacitor on the output to improve transient response.
+In addition to external capacitors, it is good practice to add protection diodes, as shown in figure below D1
+protect the device against input short circuit, while D2 protect against output short circuit for capacitance
+discharging.  D1 (ona gore, D4 na mojoj semi) to protect the device against input short circuit, while D2 protects against output short circuit for capacitors
+discharging.
+onaj kondenzator na izlazu iz regulatora sa datasheeta su kod meni C3 i C4, to je za izlaznu kapacitivnost generalno a u ds je napisano koliko minimalno treba da bude
+
+footprint za silicijumske diode je smd sma jer podnosi jace struje i lakse se lemi od drugih modela
+tracks za napajanje bar 1mm debljine
+
+PJ102A je konektor za adapter, tehnicki moze da daje 3.3V i na ulaznih 5.5V ali racunam da kolo trosi pa sam malo podigla vrednost
+switch da se pali i gasi
+sotki za zastitu od inverzne polarizacije
+feritna prigusnica da smanji sum
+C1 da stabilizuje, C2 da eliminise HF sumove, njih dvojica zajedno stabilizuju ulaz u regulator
+LM317 podesivi linearni regulator napona, pretvara ulaznih 7.5–12 V u fiksan niži napon (3.3 V)
+Vout​≈1.25⋅(1+R5/R4) u ovom slucaju 1.25⋅(1+390/240)≈3.3V
+C5 poboljsava stabilnost i otpornost na sum
+zastine diode - D4 stiti regulator kad ulaz padne brze od izlaza recimo kad se iskljucni napajanje a izlazni kondenzatori su puni
+D1 - stiti adj pin od praznjenja C5
+C3 pegla napon
+C4 filtrira brzi sum kod potrosaca, zajedno daju stabilan i "cist" izlaz
+LED i otpornik samo kao indikatori da je napajanje ukljuceno
+
+KiCad senzor
+
+schematic:
+R1 – 1 kΩ (na Vout_3.3) povlači signal sa senzora ka 3.3 V; kada je senzor suv → otpor velik → napon visok, kada je mokar → otpor mali → napon pada, bez ovog otpornika signal bi “plivao”.
+konektor da se prikaci senzor, kontam da bi isle zensko zenske zice
+C6 sa R1 pravi low pass filter, uklanja brze skokove, sum i daje stabilniji analogni signal
+potenciometar sluzi da se podesi koliko kise treba da padne da bi sistem registrovao da pada (isto efektno koliko i da stavis kamen napolje pa ako je suv nema kise ako je mokar onda ima lol)
+lm393 je dual komparator, koristim jedan iz osmopinskog kola koje sam morala da UVOZIM i jedva sam ga nasla
+pinovi koji su u upotrebi:
+POS_A (pin 3) → signal sa senzora
+NEG_A (pin 2) → referentni prag (RV1)
+OUT_A (pin 1) → digitalni izlaz
+V+ (pin 8) → 3.3 V
+GND (pin 4) → masa
+
+ako je senzor > prag → jedno stanje
+
+ako je senzor < prag → drugo stanje
+
+D_out kaze jel ima ili nema kise
+A_out kaze koliko je mokro i intenzitet kise
+C7 filtrira smetnje na izlazu komparatora i sprecava oscilacije i glitcheve
+
+Senzor menja otpor kad se pokvasi
+
+R1 + senzor → analogni napon
+
+C6 smiruje signal
+
+Signal ide:
+
+direktno na A_out
+
+u komparator (POS_A)
+
+Komparator upoređuje sa pragom (RV1)
+
+Na D_out dobiješ čist 0/1 signal
+
+za st link:
+C21 je lokalni decoupling kondenzator koji stabilizuje 3.3 V referencu za ST-LINK i sprečava SWD komunikacione greške.
+
+dizajn:
+ 1️⃣Mehanički okvir i raspored (prva odluka)
+ Dimenzije i rupe (H2, H3, H4…)
+
+	Rupe su u uglovima → mehanička stabilnost
+
+	Povezane na GND (vidi copper pour) →
+	služe i kao EMI odvod i referenca mase
+
+Zašto je bitno kod senzora kiše?
+Senzor je često spolja → puno smetnji → GND šasija pomaže.
+
+2️⃣ Copper pour (najvažnija stvar ovde)
+GND pour na TOP i BOTTOM
+
+Crvena površina = GND
+
+Via stitching povezuje slojeve
+
+Analogni signal sa kišnog senzora je slab
+
+Velika GND površina:
+
+	smanjuje šum
+
+	stabilizuje ADC referencu
+
+	daje kraći povratni put struje
+
+
+Signal ide, ali GND se uvek vraća ispod njega
+
+Zato se vidi da su:
+
+signali relativno kratki
+
+ispod njih GND pour neprekinut
+
+3️⃣ Ulaz senzora kiše (gore levo)
+ Zašto je ovde?
+
+Blizu ivice → lak priključak sonde
+
+Daleko od MCU i kristala → manje šuma
+
+Šta je tu:
+
+Konektor
+
+Zaštitna dioda
+
+RC filter
+
+Zašto ovako:
+
+Kišna sonda = duga žica → antena
+
+Zato:
+
+prvo dioda (ESD / reverse)
+
+odmah zatim RC filter
+
+tek onda ide dalje
+
+Nije pusten signal pravo u MCU → veliki plus
+
+4️⃣ Analogna obrada (op-amp / komparator – gore desno)
+ Zašto je gore desno?
+
+Odvojeno od:
+
+MCU
+
+OLED linija
+
+SWD
+
+Analogni blok treba mirno okruženje
+
+Raspored:
+
+U2 u sredini
+
+R i C oko njega u krug
+
+ Ovo znači:
+
+kratke povratne petlje
+
+stabilan op-amp
+
+manja oscilacija
+
+Posebno dobra stvar:
+
+kondenzatori su fizički bliže pinovima, ne “negde u blizini”
+
+5️⃣ MCU u centru (namerno)
+Zašto je u centru?
+
+On komunicira sa:
+
+senzorom
+
+OLED-om
+
+dugmetom
+
+SWD-om
+
+Centralna pozicija =
+➡ kraće trase
+➡ manje prelaza preko GND rupa
+➡ manje šuma
+
+Decoupling kondenzatori oko MCU
+
+STavila sam male C svuda oko čipa.
+
+ To znači:
+
+svaki VDD pin ima lokalni C
+
+struja ne mora da “putuje”
+
+Ovo je kritično za ADC tačnost.
+
+6️⃣ Kristal i takt (desna strana – Y1)
+ Zašto baš tu?
+
+blizu MCU pinova
+
+ali:
+
+dalje od analognog ulaza
+
+dalje od senzora
+
+Zašto kratke i simetrične trase?
+
+kristal = RF oscilator
+
+ako je petlja velika → šum ide svuda
+
+
+OLED konektor (dole)
+Zašto dole?
+
+ekran je fizički obično dole / napred
+
+I2C nije ultra-osetljiv
+
+Trase:
+
+idu relativno direktno
+
+bez prolaska kroz analogni deo
+
+Dobra odluka:
+
+nije prošao SDA/SCL pored op-ampa
+
+Dugme / prekidač (SW1)
+
+Na ivici PCB-a
+
+Debele trase
+
+Nije blizu analognog dela
+
+Mehanički i električno ispravno:
+
+dugme pravi šum
+
+zato je dalje
+
+SWD programiranje (donja sredina)
+Zašto je tu:
+
+pristupačno
+
+kratke linije do MCU-a
+
+Zašto nemaš serijske otpornike?
+
+SWD radi na kratkoj distanci
+
+GND pour ispod → dovoljno čisto
+
+OK za ovu brzinu.
+
+Via stitching – zašto si ga koristio
+
+povezuje GND sa obe strane
+
+smanjuje EMI
+
+pravi “GND kavez”
+
+Posebno dobro:
+
+oko ivica PCB-a
+
+oko analognog dela
+
+za via stitching: gledala sam da vije na obodima plocice budu na razmaku od 5mm jedna od druge
+stavila sam ih oko decoupling kondenzatora i (mcu i oni oko regulatora u napajanju) za bolji return path kako god se to prevodi
+isto za cistiji return path stavila sam ih gde signali poniru u drugi sloj preko vija
+takodje oko ulaznog konektora u napajanju jer je to deo sklon sumu, isto vazi i za prigusnicu i regulator
+
+schematic i page settings da anotiram stranicu osnovnim info o projektu
+kad je plocica gotova otisla sam na schematic i generisala bill of materials, dobije se .csv fajl i nalazi se u folderu koji sam nazvala manufacturing
+zatim u pcb editoru file, fabrication outputs, component placement da bi se napravio fajl sa pozicioniranim footprintovima, isto je .csv i u manufacturing folderu
+onda isto file, fabrication outputs ali ovog puta gerbers + selektujem da e generisu  drill fajlovi (tu sam cekirala pth and npth in single file, a generate map je postscript); za gerbere sam odcekirala gerber job files 

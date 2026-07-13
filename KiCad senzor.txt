@@ -1,0 +1,7 @@
+KiCad senzor
+
+schematic:
+lm393
+r1 je pull up
+d1 da detektuje kisu/vlagu
+d2 da registruje jel ima napajanja
