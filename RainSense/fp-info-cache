@@ -1,4 +1,25 @@
-25219556330276079
+25226690039434814
+2171820001
+MOLEX_2171820001
+
+
+0
+20
+20
+3034TR
+BAT_3034TR
+
+
+0
+3
+3
+2130830005
+MOLEX_2130830005
+
+
+0
+20
+20
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -13,6 +34,13 @@ audio belton reverb
 0
 7
 7
+B2B-PH-K
+JST_B2B-PH-K
+
+
+0
+2
+2
 Battery
 BatteryClip_Keystone_54_D16-19mm
 Battery clip for batteries with a diameter between 16-19 mm: https://www.keyelco.com/product.cfm/product_id/826
@@ -59051,6 +59079,13 @@ Fuse Fuseholder TR5 Littelfuse/Wickmann No. 460 No560
 0
 2
 2
+HC-05
+XCVR_HC-05
+
+
+0
+34
+34
 Heatsink
 Heatsink_35x26mm_1xFixation3mm_Fischer-SK486-35
 Heatsink, 35mm x 26mm, 1x Fixation 3mm, Fischer SK486-35
@@ -66695,6 +66730,13 @@ XTAL_MC-306_32.7680K-G0_ROHS
 0
 4
 4
+MAX30102EFD_T
+XDCR_MAX30101EFD_
+
+
+0
+14
+14
 Module
 A20_OLINUXINO_LIME2
 A20 Olinuxino LIME2, 1.2GHz, 512-1024MB RAM, Micro-SD, NAND or eMMC, 1000Mbit Ethernet
@@ -101296,13 +101338,6 @@ Heatsink fischer TO-220
 0
 2
 1
-lm393
-DIP254P762X508-8
-
-
-0
-8
-8
 pj 102a
 CUI_PJ-102A
 
@@ -101310,10 +101345,3 @@ CUI_PJ-102A
 0
 3
 3
-switch za napajanje
-SW_TL3330AF260QG
-
-
-0
-4
-4
